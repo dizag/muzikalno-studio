@@ -1,0 +1,22 @@
+# Лични данни: гласове, песни, миксове, код за достъп, ключове и сертификат
+studio/danni/
+proba/
+*.pem
+kod.txt
+tajna.txt
+.env*
+
+# Модели: свалят се по docs/INSTALIRANE.md
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+models/
+
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+.claude/

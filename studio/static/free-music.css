@@ -1,0 +1,5 @@
+/* Намерените безплатни песни и звуци. */
+.found { max-height: 22rem; overflow-y: auto; gap: .5rem; }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; }
+.found button { padding-inline: .7rem; }
+.what { display: grid; overflow-wrap: anywhere; line-height: 1.35; } .what .hint { font-size: .875rem; } .what a { color: inherit; }

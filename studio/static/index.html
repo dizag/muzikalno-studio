@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Музикално студио</title>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/guide.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<main id="gate" hidden>
+  <form id="enter" method="post" action="/api/vhod">
+    <h1>Музикално студио</h1>
+    <label for="code">Семеен код</label>
+    <input id="code" name="code" required inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="off" title="Само цифри" enterkeyhint="go">
+    <p class="error" role="alert"></p>
+    <button class="main">Влез</button>
+  </form>
+</main>
+
+<div id="studio" hidden>
+  <header><h1>Музикално студио</h1><nav aria-label="Страници"><a href="/" aria-current="page">Песни</a><a href="/karaoke">Караоке</a><a href="/mikser">Миксер</a></nav></header>
+  <main class="desk">
+    <section aria-labelledby="voices-h">
+      <h2 id="voices-h">Гласове</h2>
+      <ul id="voices"></ul>
+      <form id="voice" method="post" action="/api/glasove">
+        <h3>Добави глас</h3>
+        <label for="name">Чий е гласът</label>
+        <input id="name" name="name" required maxlength="30" autocomplete="off">
+        <p class="hint">Изпей любима песен около 30 секунди. Сам, без музика, в тиха стая.</p>
+        <div class="recorder" data-goal="30"></div>
+        <p class="error" role="alert"></p>
+        <button class="main">Запази гласа</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="song-h">
+      <h2 id="song-h">Нова песен</h2>
+      <form id="song" method="post" action="/api/pesni">
+        <label for="title">Име на песента</label>
+        <input id="title" name="title" required maxlength="80" autocomplete="off">
+        <fieldset id="styles"><legend>Стил</legend></fieldset>
+        <div id="own" class="own" hidden>
+          <label for="sound">Опиши музиката на английски</label>
+          <textarea id="sound" name="sound" maxlength="1000" lang="en" aria-describedby="sound-hint" placeholder="New Orleans brass band with trumpet, clarinet and trombone, mixed with Cuban son: tres guitar, congas, piano"></textarea>
+          <p class="hint" id="sound-hint">Инструменти, ритъм, настроение. Ако си писал имена на певци или групи, бутонът ги превръща в инструменти и ритъм. После може да поправиш текста.</p>
+          <div class="row"><button type="button" id="polish">Превърни в музикален език</button><span role="status" class="hint"></span></div>
+          <p class="error" role="alert"></p>
+        </div>
+        <fieldset id="tempos"><legend>Темпо</legend></fieldset>
+        <fieldset id="tunes"><legend>Мелодия</legend></fieldset>
+        <div id="hum" hidden>
+          <p class="hint">Тананикай „на-на-на“ поне 4 секунди. Песента ще следва твоята мелодия и ритъм.</p>
+          <div class="recorder" data-goal="20"></div>
+        </div>
+        <div id="record" hidden>
+          <label for="tune-file">Запис на песен</label>
+          <input id="tune-file" type="file" accept="audio/*">
+          <p class="hint">От записа се вземат само мелодията и акордите. Инструментите идват от стила.</p>
+        </div>
+        <h3>Думи</h3>
+        <div id="parts"></div>
+        <div class="row" id="add">
+          <button type="button" data-kind="kuplet">+ Куплет</button>
+          <button type="button" data-kind="pripev">+ Припев</button>
+          <button type="button" data-kind="most">+ Мост</button>
+        </div>
+        <p class="error" role="alert"></p>
+        <button class="main">Направи песента</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="songs-h">
+      <h2 id="songs-h">Нашите песни</h2>
+      <p class="sr" role="status" id="news"></p>
+      <ul id="songs"></ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>

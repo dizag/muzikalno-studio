@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Караоке – Музикално студио</title>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/library.css">
+<link rel="stylesheet" href="/free-music.css">
+<link rel="stylesheet" href="/karaoke.css">
+<link rel="stylesheet" href="/guide.css">
+<script type="module" src="/karaoke.js"></script>
+</head>
+<body>
+<header><h1>Караоке</h1><nav aria-label="Страници"><a href="/">Песни</a><a href="/karaoke" aria-current="page">Караоке</a><a href="/mikser">Миксер</a></nav></header>
+<main class="stage">
+  <section aria-labelledby="lib-h" id="library"><h2 id="lib-h">Песни</h2></section>
+  <section aria-labelledby="now-h" id="booth">
+    <h2 id="now-h">Избери песен</h2>
+    <p class="hint" id="empty">Качи песен отляво. Гласът се маха сам и думите се появяват на екрана.</p>
+    <div id="singing" hidden>
+      <div class="words" id="words"><p class="line now"></p><p class="line next"></p></div>
+      <div class="row"><output id="time">0:00</output><input class="grow" type="range" id="place" min="0" step="0.1" value="0" aria-label="Място в песента"><output id="length"></output></div>
+      <div class="row">
+        <button type="button" id="play">▶ Слушай</button>
+        <button type="button" id="sing" class="main">● Пей</button>
+        <meter id="level" max="1" value="0" aria-label="Сила на микрофона" hidden></meter>
+      </div>
+      <p class="hint">Сложи слушалки, иначе музиката влиза в микрофона. За втори глас просто запиши още веднъж.</p>
+      <p class="error" role="alert" id="trouble"></p>
+      <ul id="takes" aria-label="Записи"></ul>
+      <fieldset id="knobs"><legend>Смесване</legend></fieldset>
+      <details id="fix"><summary>Поправи думите</summary>
+        <form id="fix-form"><label for="fix-text">Редовете трябва да останат толкова, колкото са</label><textarea id="fix-text" rows="10"></textarea><p class="error" role="alert"></p><button class="main">Запази думите</button></form>
+      </details>
+      <form id="save"><label for="mix-title">Име на записа</label><input id="mix-title" required maxlength="80" autocomplete="off"><p class="error" role="alert"></p><button class="main">Запази караокето</button></form>
+    </div>
+  </section>
+  <section aria-labelledby="mixes-h"><h2 id="mixes-h">Нашите записи</h2><ul id="mixes"></ul></section>
+</main>
+</body>
+</html>

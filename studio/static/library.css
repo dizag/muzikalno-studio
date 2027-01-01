@@ -1,0 +1,11 @@
+/* Списъкът с песни и готовите записи: ползва се от караокето и от миксера. */
+#library { align-content: start; }
+.tracks, #mixes { max-height: 30rem; overflow-y: auto; }
+.tracks li, #mixes li { display: grid; gap: .4rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.tracks li:last-child, #mixes li:last-child { border: 0; }
+#library form, #library label { min-width: 0; }
+#library input[type=file] { display: block; width: 100%; min-width: 0; margin-top: .4rem; }
+#library select, #library label > input { margin-top: .3rem; }
+#library details { border-top: 1px solid var(--line); padding-top: .5rem; }
+.drop { border: 2px dashed var(--edge); border-radius: 10px; padding: 1rem; text-align: center; overflow-wrap: anywhere; }
+.drop.over { border-color: var(--go); color: var(--ink); background: color-mix(in oklab, var(--go) 12%, transparent); }

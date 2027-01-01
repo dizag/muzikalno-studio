@@ -1,0 +1,60 @@
+{
+ "id": "trompet",
+ "title": "Тромпетът пак",
+ "seconds": 71.7,
+ "bpm": 110.2,
+ "first": 0.376,
+ "sound": "1920s New Orleans traditional jazz meets 1990s Cuban son montuno, bright cornet lead, punchy trombone slides and rhythmic piano comping, nylon-string guitar arpeggios, tres rasgueado and conga tumbao patterns, brass ensemble trading phrases with Latin percussion, nostalgic and celebratory, warm analog tape saturation",
+ "lines": [
+  {
+   "text": "О, щом засвири",
+   "start": 0.02,
+   "end": 2.9
+  },
+  {
+   "text": "тромпетът пак,",
+   "start": 4.5,
+   "end": 6.8
+  },
+  {
+   "text": "о, щом засвири тромпетът пак,",
+   "start": 8.7,
+   "end": 15.1
+  },
+  {
+   "text": "аз ще танцувам с вас до мрак,",
+   "start": 17.65,
+   "end": 23.5
+  },
+  {
+   "text": "щом засвири тромпетът пак.",
+   "start": 26.2,
+   "end": 31.8
+  },
+  {
+   "text": "О, щом изгрее",
+   "start": 31.9,
+   "end": 35.9
+  },
+  {
+   "text": "слънцето тук,",
+   "start": 36.8,
+   "end": 41.4
+  },
+  {
+   "text": "о, щом изгрее слънцето тук,",
+   "start": 43.5,
+   "end": 48.9
+  },
+  {
+   "text": "ще пеем всички с весел звук,",
+   "start": 52.2,
+   "end": 59
+  },
+  {
+   "text": "щом изгрее слънцето тук.",
+   "start": 59.9,
+   "end": 66.4
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+/* Само за страницата „Песни“. */
+.desk { display: grid; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 46rem) { .desk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .desk > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 76rem) { .desk { grid-template-columns: 19rem minmax(0, 1fr) 23rem; } .desk > :last-child { grid-column: auto; } }
+#voice { border-top: 1px solid var(--line); padding-top: .75rem; }
+#gate { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
+#gate form { width: min(22rem, 100%); padding: 2rem; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+#gate h1 { font-size: 1.75rem; margin-bottom: .5rem; }
+#code { font-size: 1.75rem; letter-spacing: .18em; font-variant-numeric: tabular-nums; text-align: center; color: var(--go); }
+.recorder { display: grid; gap: .6rem; margin-block: .25rem; }
+.recorder input[type=file] { display: block; margin-top: .4rem; }
+.part { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .9rem; display: grid; gap: .6rem; margin-bottom: .75rem; }
+.voice { display: grid; gap: .5rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); } .voice:last-child { border: 0; padding: 0; }
+.voice b::before { content: ""; display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; background: var(--who); margin-right: .5rem; }
+.voice label { display: flex; align-items: center; gap: .6rem; font-weight: 400; font-size: .9375rem; color: var(--soft); }
+.voice select { flex: 1; color: var(--ink); }
+#songs li { display: grid; gap: .5rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); } #songs li:last-child { border: 0; padding: 0; }
+.own { display: grid; gap: .5rem; margin-top: .5rem; }
+.own textarea[readonly] { opacity: .6; }

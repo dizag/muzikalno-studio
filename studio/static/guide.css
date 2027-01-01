@@ -1,0 +1,16 @@
+/* Само за гайда: бутонът, картата и рамката. Не пипа вида на страницата под тях. */
+.guide-open { border-color: var(--go); color: var(--go); }
+.guide { position: fixed; inset: auto 0 .75rem; margin: 0 auto; width: min(46rem, 100% - 1.5rem); max-height: min(24rem, 62dvh); overflow: auto; overscroll-behavior: contain; padding: 1.1rem 1.25rem; color: var(--ink); background: #1b2029; border: 1px solid var(--go); border-radius: 16px; box-shadow: 0 18px 60px #000c; }
+.guide:popover-open { display: grid; gap: .75rem; }
+.guide-words { display: grid; gap: .3rem; }
+.guide-count { color: var(--soft); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.guide-live { color: var(--go); font-weight: 600; min-height: 1.5em; }
+.guide-slot:empty { display: none; }
+.guide-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .guide-row > :first-child { margin-inline-end: auto; }
+.guide .guide-next { background: var(--go); color: var(--on-go); border-color: var(--go); min-width: 7rem; }
+.guide-ring { position: fixed; z-index: 10; pointer-events: none; border: 3px solid var(--go); border-radius: 12px; box-shadow: 0 0 0 3px #000a, 0 0 28px color-mix(in oklab, var(--go) 60%, transparent); }
+/* Място, за да може и най-долното на страницата да се покаже над картата. */
+.guiding body { padding-bottom: min(25rem, 64dvh); }
+@media (max-width: 30rem) { .guide { padding: .9rem; } .guide-row button { padding-inline: .7rem; } .guide .guide-next { min-width: 0; } }
+@media (prefers-reduced-motion: no-preference) { .guide-ring { animation: guide-glow 1.6s ease-in-out infinite alternate; } @keyframes guide-glow { to { opacity: .6; } } }
+@media (forced-colors: active) { .guide-ring { border-color: Highlight; } }

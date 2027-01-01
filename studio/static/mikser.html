@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Миксер – Музикално студио</title>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/library.css">
+<link rel="stylesheet" href="/free-music.css">
+<link rel="stylesheet" href="/mikser.css">
+<link rel="stylesheet" href="/pads.css">
+<link rel="stylesheet" href="/guide.css">
+<script type="module" src="/mikser.js"></script>
+</head>
+<body>
+<header><h1>Миксер</h1><nav aria-label="Страници"><a href="/">Песни</a><a href="/karaoke">Караоке</a><a href="/mikser" aria-current="page">Миксер</a></nav></header>
+<main class="booth">
+  <div class="decks"><section class="deck" id="deck-a" aria-labelledby="a-h"></section>
+  <section class="mixer" aria-label="Миксер">
+    <div class="channels"><div class="channel" id="channel-a"></div><div class="channel" id="channel-b"></div></div>
+    <div class="cross"><label for="cross">Преход</label><b aria-hidden="true">A</b><input type="range" id="cross" min="0" max="1" step="0.01" value="0.5"><b aria-hidden="true">B</b></div>
+    <label for="master">Обща сила</label><input type="range" id="master" min="0" max="1.2" step="0.01" value="0.9">
+    <button type="button" id="rec">● Запиши микса</button><p class="hint" role="status" id="rec-state"></p>
+    <form id="save" hidden><label for="mix-title">Име на микса</label><input id="mix-title" required maxlength="80" autocomplete="off"><p class="error" role="alert"></p><button class="main">Запази микса</button><button type="button" id="drop" class="quiet">Изхвърли</button></form>
+  </section>
+  <section class="deck" id="deck-b" aria-labelledby="b-h"></section></div>
+  <section id="sampler" aria-labelledby="pads-h"><h2 id="pads-h">Семпли</h2></section>
+  <div class="below"><section aria-labelledby="lib-h" id="library"><h2 id="lib-h">Песни</h2></section>
+  <section aria-labelledby="mixes-h"><h2 id="mixes-h">Нашите миксове</h2><ul id="mixes"></ul></section>
+  <section aria-labelledby="keys-h"><h2 id="keys-h">Клавиши</h2><dl class="keys"><dt>Дек A</dt><dd><kbd>Q</kbd> пусни, <kbd>W</kbd> CUE, <kbd>E</kbd> SYNC, <kbd>1</kbd>–<kbd>4</kbd> точки</dd><dt>Дек B</dt><dd><kbd>U</kbd> пусни, <kbd>I</kbd> CUE, <kbd>O</kbd> SYNC, <kbd>7</kbd>–<kbd>0</kbd> точки</dd><dt>Преход</dt><dd><kbd>Z</kbd> към A, <kbd>X</kbd> в средата, <kbd>C</kbd> към B</dd><dt>Семпли</dt><dd>Буквата е върху всеки бутон</dd></dl></section></div>
+</main>
+</body>
+</html>
