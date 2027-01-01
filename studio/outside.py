@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from web import Bad
+from errors import Bad
 
 AGENT = "studio-home/1.0"
 

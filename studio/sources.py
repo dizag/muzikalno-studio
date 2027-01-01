@@ -5,8 +5,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote, urlencode
 
+from errors import Bad
 from outside import Outside
-from web import Bad
 
 HOSTS = ("archive.org", ".archive.org", "api.openverse.org", "prod-1.storage.jamendo.com", "cdn.freesound.org")
 SONG, SOUND = (20, 600), (0, 30)  # позволени секунди

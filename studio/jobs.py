@@ -3,6 +3,8 @@ import queue
 import threading
 import traceback
 
+from states import FAILED, READY, RUNNING, WAITING
+
 
 class Worker:
     """tasks: {вид: задача}. Задачата има run(id, report) и връща (файлове, полета)."""
@@ -11,8 +13,8 @@ class Worker:
         self.store, self.tasks, self.jobs = store, tasks, queue.Queue()
         for kind in tasks:
             for item in store.all(kind):
-                if item["status"] in ("chaka", "raboti"):
-                    store.change(kind, item["id"], status="greshka", step="Прекъсната при спиране. Пусни я отново.")
+                if item["status"] in (WAITING, RUNNING):
+                    store.change(kind, item["id"], status=FAILED, step="Прекъсната при спиране. Пусни я отново.")
         threading.Thread(target=self._loop, daemon=True).start()
 
     def add(self, kind, id):
@@ -30,15 +32,15 @@ class Worker:
 
     def _fail(self, kind, id, why):
         try:
-            self.store.change(kind, id, status="greshka", step=why)
+            self.store.change(kind, id, status=FAILED, step=why)
         except KeyError:
             pass  # самата задача е изтрита, докато чака
 
     def _run(self, kind, id):
         def report(step, fraction):
-            self.store.change(kind, id, status="raboti", step=step, fraction=round(fraction, 3))
+            self.store.change(kind, id, status=RUNNING, step=step, fraction=round(fraction, 3))
 
         files, fields = self.tasks[kind].run(id, report)
         for name, data in files.items():
             self.store.path(kind, id, name).write_bytes(data)
-        self.store.change(kind, id, status="gotova", step="", fraction=1, **fields)
+        self.store.change(kind, id, status=READY, step="", fraction=1, **fields)

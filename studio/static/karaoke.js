@@ -1,4 +1,5 @@
 import { $, el, api, onSubmit, clock } from "./common.js";
+import { deleteButton } from "./delete-button.js";
 import { Library, saveMix } from "./library.js";
 import { SONG_SOURCES } from "./song-sources.js";
 import { loadStems, rms } from "./stems.js";
@@ -89,9 +90,7 @@ function drawTakes() {
     volume.setAttribute("aria-label", `Сила на ${take.name}`);
     on.onchange = () => { take.on = on.checked; };
     volume.oninput = () => { take.volume = Number(volume.value); };
-    const drop = el("button", { type: "button", className: "quiet", textContent: "Изтрий" });
-    drop.setAttribute("aria-label", `Изтрий ${take.name}`);
-    drop.onclick = () => { takes = takes.filter((t) => t !== take); drawTakes(); buttons(); };
+    const drop = deleteButton(take.name, () => { takes = takes.filter((t) => t !== take); drawTakes(); buttons(); });
     return el("li", {}, el("label", { className: "chip" }, on, take.name), volume, drop);
   }));
 }

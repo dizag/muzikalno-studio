@@ -3,8 +3,10 @@ import json
 import urllib.error
 import urllib.request
 
+from errors import Bad
 
-class DescribeError(RuntimeError):
+
+class DescribeError(Bad):
     pass
 
 

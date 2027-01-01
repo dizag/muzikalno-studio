@@ -1,5 +1,5 @@
 // Откъде идва нов звук за бутон. Всеки източник прави свой ред и вика give({blob или id, name}).
-import { el } from "./common.js";
+import { el, fileTitle } from "./common.js";
 import { Capture } from "./capture.js";
 import { FreeMusic } from "./free-music.js";
 import { slice, trim } from "./clip.js";
@@ -9,7 +9,7 @@ const button = (textContent, act) => { const b = el("button", { type: "button", 
 
 export const fromFile = () => (give) => {
   const file = el("input", { type: "file", accept: "audio/*,.mp3,.m4a,.wav,.flac,.ogg" });
-  file.onchange = async () => { const f = file.files[0]; if (f) await give({ blob: f, name: f.name.replace(/\.[^.]+$/, "") }); file.value = ""; };
+  file.onchange = async () => { const f = file.files[0]; if (f) await give({ blob: f, name: fileTitle(f) }); file.value = ""; };
   return el("label", {}, "Файл от компютъра", file);
 };
 export const fromMic = (context) => (give, fail) => {

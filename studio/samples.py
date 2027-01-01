@@ -1,15 +1,15 @@
 """Заявките за къси звуци, които се пускат от квадратните бутони."""
 import sound
-from web import Bad, title
+from errors import Bad
+from routes import Part
+from uploads import readable
+from web import title
 
 MAX_FILE, LONGEST, QUIET = 60_000_000, 30, .001
 
 
 def add_sample(app, name, raw, credit=""):
-    try:
-        audio = sound.decode(raw)[:LONGEST * sound.SR]
-    except ValueError:
-        raise Bad("Този файл не може да се прочете като звук")
+    audio = readable(sound.decode, raw)[:LONGEST * sound.SR]
     if len(audio) < sound.SR // 50 or sound.rms(audio) < QUIET:
         raise Bad("В този файл не се чува нищо")
     return {"id": app.store.add("proby", {"title": name, "seconds": round(len(audio) / sound.SR, 2), "credit": credit},
@@ -24,6 +24,5 @@ def upload(request):
     return add_sample(request.app, title(request), request.body(MAX_FILE))
 
 
-ROUTES = {"GET": [(r"/api/proby", show)], "POST": [(r"/api/proby", upload)]}
-FILES = (r"proby/\w+/zvuk\.wav",)
-KINDS = ("proby",)
+PART = Part(get=((r"/api/proby", show),), post=((r"/api/proby", upload),),
+            files=(r"proby/\w+/zvuk\.wav",), kinds=("proby",), removable=("proby",))

@@ -7,17 +7,16 @@ import time
 import uuid
 from pathlib import Path
 
-KINDS = ("glasove", "melodii", "pesni", "parcheta", "miksove", "proby")
-
 
 class Store:
-    def __init__(self, root):
-        self.root, self.lock = Path(root), threading.RLock()
-        for kind in (*KINDS, "koshche"):
+    def __init__(self, root, kinds):
+        """kinds: видовете неща, които може да се пазят."""
+        self.root, self.kinds, self.lock = Path(root), tuple(kinds), threading.RLock()
+        for kind in (*self.kinds, "koshche"):
             (self.root / kind).mkdir(parents=True, exist_ok=True)
 
     def path(self, kind, id, name=""):
-        if kind not in KINDS or not re.fullmatch(r"[0-9a-f]{12}", id):
+        if kind not in self.kinds or not re.fullmatch(r"[0-9a-f]{12}", id):
             raise KeyError(id)
         folder = self.root / kind / id
         if not (folder / "info.json").exists():

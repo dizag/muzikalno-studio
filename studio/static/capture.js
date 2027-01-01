@@ -1,8 +1,9 @@
 // Микрофон -> звук с известно начало. Така записът ляга точно върху музиката.
+import { openMicrophone } from "./microphone.js";
+
 export class Capture {
   static async open(context) {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      .catch(() => { throw new Error("Няма достъп до микрофона. Разреши го от иконата до адреса и опитай пак."); });
+    const stream = await openMicrophone();
     try {
       await context.audioWorklet.addModule("/capture-worklet.js");
       return new Capture(context, stream);

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from routes import Part
 from web import Sound
 
 FOLDER = Path(__file__).parent / "primeri"
@@ -18,5 +19,4 @@ def play(request, id, name):
     return Sound(path.read_bytes())
 
 
-ROUTES = {"GET": [(r"/api/primeri", show), (r"/api/primeri/(\w+)/(glas|muzika|pesen)\.mp3", play)]}
-FILES = KINDS = ()
+PART = Part(get=((r"/api/primeri", show), (r"/api/primeri/(\w+)/(glas|muzika|pesen)\.mp3", play)))

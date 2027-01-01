@@ -1,9 +1,11 @@
 """Заявките за безплатна музика и звуци: търсене, слушане и вземане."""
 from urllib.parse import unquote
 
+from errors import Bad
 from library import add_track
+from routes import Part
 from samples import add_sample
-from web import Bad, Sound, text
+from web import Sound, text
 
 
 def sources(request):
@@ -36,8 +38,5 @@ def _catalogue(request):
 
 
 PLACES = {"pesen": lambda app, title, raw, credit: add_track(app, title, raw, None, credit), "zvuk": add_sample}
-ROUTES = {
-    "GET": [(r"/api/katalog", sources), (r"/api/katalog/(\w+)\?q=([^&]*)", search), (r"/api/katalog/([0-9a-f]{16})/zvuk", listen)],
-    "POST": [(r"/api/katalog/([0-9a-f]{16})/vzemi", take)],
-}
-FILES = KINDS = ()
+PART = Part(get=((r"/api/katalog", sources), (r"/api/katalog/(\w+)\?q=([^&]*)", search), (r"/api/katalog/([0-9a-f]{16})/zvuk", listen)),
+            post=((r"/api/katalog/([0-9a-f]{16})/vzemi", take),))

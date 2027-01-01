@@ -28,4 +28,5 @@ export function onSubmit(form, action) {
   });
 }
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const fileTitle = (file) => file.name.replace(/\.[^.]+$/, "");
 export const named = (title) => ({ "X-Name": encodeURIComponent(title) });

@@ -1,5 +1,5 @@
 // Откъде още идват песни. Всеки източник е функция (списък) => елемент; от списъка ползва само upload и refresh.
-import { el, clock } from "./common.js";
+import { el, clock, fileTitle } from "./common.js";
 import { FreeMusic } from "./free-music.js";
 import { TabSound, canHearTabs } from "./tab-sound.js";
 const LONGEST = 590; // сървърът приема до 10 минути
@@ -37,7 +37,7 @@ export const dropSongs = (library) => {
     e.preventDefault(); note.classList.remove("over");
     for (const file of [...e.dataTransfer.files]) {
       note.textContent = `Качвам „${file.name}“…`;
-      try { await library.upload(file, file.name.replace(/\.[^.]+$/, "")); note.textContent = `„${file.name}“ е качена.`; } catch (x) { note.textContent = `${file.name}: ${x.message}`; }
+      try { await library.upload(file, fileTitle(file)); note.textContent = `„${file.name}“ е качена.`; } catch (x) { note.textContent = `${file.name}: ${x.message}`; }
     }
   };
   return note;

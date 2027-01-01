@@ -2,9 +2,12 @@ import sys, tempfile, time, unittest
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]
 import numpy as np
-import align, beat, jobs, library, lyrics, pipeline, sound, tracks
+import align, beat, jobs, songs, library, lyrics, pipeline, sound, tracks
 from fake import FakeEngine, tone
+from errors import Bad
 from store import Store
+
+KINDS = ("glasove", "melodii", "pesni", "parcheta")
 
 ORDER = {"sound": "jazz band", "tempo": "sredno", "melody": None, "parts": [
     {"kind": "kuplet", "text": "едно\nдве", "who": ["a"]},
@@ -45,7 +48,7 @@ class Tests(unittest.TestCase):
 
     def test_store_rejects_paths_and_keeps_trash(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Store(d); id = s.add("glasove", {"name": "Ани"}, {"glas.wav": b"1"})
+            s = Store(d, KINDS); id = s.add("glasove", {"name": "Ани"}, {"glas.wav": b"1"})
             for bad in ("../x", "..", "", "zz"):
                 self.assertRaises(KeyError, s.path, "glasove", bad)
             s.remove("glasove", id)
@@ -53,17 +56,16 @@ class Tests(unittest.TestCase):
             self.assertTrue((Path(d) / "koshche" / f"glasove-{id}" / "glas.wav").exists())
 
     def test_own_description_replaces_the_ready_style(self):
-        import server
         with tempfile.TemporaryDirectory() as d:
-            s, base = Store(d), {"title": "П", "tempo": "sredno", "parts": [{"kind": "kuplet", "text": "ред"}]}
-            self.assertEqual(server.order(base | {"style": "pop"}, s)["sound"], lyrics.STYLES["pop"])
-            own = server.order(base | {"style": "sam", "sound": "Dixieland brass"}, s)["sound"]
+            s, base = Store(d, KINDS), {"title": "П", "tempo": "sredno", "parts": [{"kind": "kuplet", "text": "ред"}]}
+            self.assertEqual(songs.order(base | {"style": "pop"}, s)["sound"], lyrics.STYLES["pop"])
+            own = songs.order(base | {"style": "sam", "sound": "Dixieland brass"}, s)["sound"]
             self.assertTrue(lyrics.caption(own).startswith("Dixieland brass. Clear youthful"))
-            self.assertRaises(server.Bad, server.order, base | {"style": "sam", "sound": " "}, s)
+            self.assertRaises(Bad, songs.order, base | {"style": "sam", "sound": " "}, s)
 
     def test_deleted_voice_fails_the_waiting_song(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Store(d); w = jobs.Worker(s, {"pesni": pipeline.SongTask(s, *both())})
+            s = Store(d, KINDS); w = jobs.Worker(s, {"pesni": pipeline.SongTask(s, *both())})
             id = s.add("pesni", ORDER | {"status": "chaka", "parts": [ORDER["parts"][0] | {"who": ["0" * 12]}]})
             w.add("pesni", id)
             for _ in range(50):
@@ -85,7 +87,7 @@ class Tests(unittest.TestCase):
 
     def test_uploaded_song_becomes_voice_and_music(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Store(d); raw = sound.encode(tone(440) + tone(100), "wav")
+            s = Store(d, KINDS); raw = sound.encode(tone(440) + tone(100), "wav")
             id = s.add("parcheta", {"title": "П", "status": "chaka", "language": None}, {"original": raw})
             files, fields = tracks.TrackTask(s, *both()).run(id, lambda *a: None)
             voice, music = sound.decode(files["glas.mp3"]), sound.decode(files["muzika.mp3"])
@@ -105,9 +107,9 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(sound.rms(a) / sound.rms(b), 3, delta=.01)
 
     def test_song_with_missing_lines_is_made_again_once(self):
-        for deaf, songs in (((), 1), (("пет", "шест"), 2)):
+        for deaf, made in (((), 1), (("пет", "шест"), 2)):
             e = FakeEngine(deaf=deaf); pipeline.make(ORDER, {}, None, e, e, lambda *a: None)
-            self.assertEqual(e.songs, songs)
+            self.assertEqual(e.songs, made)
 
     def test_lines_are_found_in_misheard_words(self):
         rows = {1: "Кучето лае, вика ме на двора", 2: "Пеем заедно", 4: "Този ден хубав не е само сън"}

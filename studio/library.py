@@ -1,6 +1,10 @@
 """Заявките на караокето и миксера: качени песни и готови миксове."""
 import sound
-from web import Bad, title
+from errors import Bad
+from routes import Part
+from states import READY, waiting
+from uploads import readable
+from web import title
 
 MAX_FILE, LONGEST = 200_000_000, 600
 MAX_MIX, LONGEST_MIX = 200_000_000, 1800
@@ -11,13 +15,10 @@ SOURCES = {"pesni": "pesen.mp3", "miksove": "miks.mp3"}
 
 def add_track(app, title, raw, language, credit=""):
     """Нова песен за караоке и миксер. credit: автор и лиценз, когато е чужда."""
-    try:
-        seconds = sound.length(raw)
-    except ValueError:
-        raise Bad("Този файл не може да се прочете като звук")
+    seconds = readable(sound.length, raw)
     if not 5 <= seconds <= LONGEST:
         raise Bad("Песента трябва да е между 5 секунди и 10 минути")
-    id = app.store.add("parcheta", {"title": title, "seconds": round(seconds, 1), "status": "chaka", "step": "", "fraction": 0,
+    id = app.store.add("parcheta", {"title": title, "seconds": round(seconds, 1), **waiting(),
                                     "bpm": None, "first": 0, "lines": [], "language": language, "credit": credit}, {"original": raw})
     app.worker.add("parcheta", id)
     return {"id": id}
@@ -26,7 +27,7 @@ def add_track(app, title, raw, language, credit=""):
 def show(request):
     store = request.app.store
     return {"tracks": store.all("parcheta")[::-1], "mixes": store.all("miksove")[::-1],
-            "songs": [{"id": s["id"], "title": s["title"]} for s in store.all("pesni")[::-1] if s["status"] == "gotova"]}
+            "songs": [{"id": s["id"], "title": s["title"]} for s in store.all("pesni")[::-1] if s["status"] == READY]}
 
 
 def upload(request):
@@ -57,17 +58,11 @@ def save_mix(request):
     name, place = title(request), request.headers.get("X-Place")
     if place not in PLACES:
         raise Bad("Непознато място")
-    try:
-        mp3 = sound.to_mp3(request.body(MAX_MIX), LONGEST_MIX)
-    except ValueError:
-        raise Bad("Миксът не може да се прочете")
+    mp3 = readable(sound.to_mp3, request.body(MAX_MIX), LONGEST_MIX, why="Миксът не може да се прочете")
     return {"id": request.app.store.add("miksove", {"title": name, "place": place}, {"miks.mp3": mp3})}
 
 
-ROUTES = {
-    "GET": [(r"/api/library", show)],
-    "POST": [(r"/api/parcheta", upload), (r"/api/parcheta/ot", take_ours), (r"/api/parcheta/(\w+)/dumi", words),
-             (r"/api/miksove", save_mix)],
-}
-FILES = (r"parcheta/\w+/(?:glas|muzika)\.mp3", r"miksove/\w+/miks\.mp3")
-KINDS = ("parcheta", "miksove")
+PART = Part(get=((r"/api/library", show),),
+            post=((r"/api/parcheta", upload), (r"/api/parcheta/ot", take_ours), (r"/api/parcheta/(\w+)/dumi", words), (r"/api/miksove", save_mix)),
+            files=(r"parcheta/\w+/(?:glas|muzika)\.mp3", r"miksove/\w+/miks\.mp3"),
+            kinds=("parcheta", "miksove"), removable=("parcheta", "miksove"))

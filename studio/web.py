@@ -1,9 +1,7 @@
-"""Общото за всички заявки: грешка, която се показва на човека, отговор със звук и проверка на текст."""
+"""Общото за всички заявки: отговор със звук и проверка на текст."""
 from urllib.parse import unquote
 
-
-class Bad(Exception):
-    pass
+from errors import Bad
 
 
 class Sound:
@@ -20,6 +18,6 @@ def text(value, limit, what):
     return value
 
 
-def title(request):
+def title(request, limit=80):
     """Името пътува в заглавие, защото тялото на заявката е самият звук."""
-    return text(unquote(request.headers.get("X-Name", "")), 80, "Името")
+    return text(unquote(request.headers.get("X-Name", "")), limit, "Името")

@@ -2,10 +2,12 @@
 import json, ssl, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]
-import access, server, sound
+import access, sound, states
+from app import App
 from catalogue import Catalogue
 from outside import Outside
-from web import Bad
+from errors import Bad
+from http_server import Server
 from fake import FakeEngine, tone
 
 
@@ -21,9 +23,9 @@ class Web(unittest.TestCase):
     def setUpClass(cls):
         cls.dir = tempfile.TemporaryDirectory(); e = FakeEngine()
         cls.songs, cls.sounds = FakeSource("muzika", "pesen"), FakeSource("zvuci", "zvuk")
-        cls.app = server.App(cls.dir.name, e, e, e, Catalogue(cls.dir.name, lambda url, limit: sound.encode(tone(440), "mp3"), [cls.songs, cls.sounds]))
+        cls.app = App(cls.dir.name, e, e, e, Catalogue(cls.dir.name, lambda url, limit: sound.encode(tone(440), "mp3"), [cls.songs, cls.sounds]))
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); tls.load_cert_chain(*access.certificate(cls.dir.name, ["localhost"], ["127.0.0.1"]))
-        cls.server = server.Server(("127.0.0.1", 0), cls.app, tls)
+        cls.server = Server(("127.0.0.1", 0), cls.app, tls)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.cookie = f"{access.COOKIE}={cls.app.access.token}"
 
@@ -113,6 +115,47 @@ class Web(unittest.TestCase):
         self.assertEqual([x["title"] for x in self.call("/api/proby")[1]["samples"]], ["horn", "Horn"])
         self.assertEqual(self.call("/api/proby", sound.encode(tone(440) * 0, "wav"), X_Name="a")[0], 400)
         self.assertEqual(self.call(f"/api/proby/{id}", method="DELETE")[0], 200); self.assertEqual(self.call(f"/api/proby/{id}/zvuk.wav")[0], 404)
+
+    def test_song_page_life(self):
+        wav = sound.encode(tone(440), "wav")
+        self.assertEqual(self.call("/api/glasove", wav, X_Name="A", cookie=False)[0], 401)
+        self.assertEqual(self.call("/api/glasove", sound.encode(tone(440, 5), "wav"), X_Name="A")[1]["error"], "Записът е 5 секунди, трябват поне 8")
+        self.assertEqual(self.call("/api/glasove", b"not sound", X_Name="A")[1]["error"], "Този файл не може да се прочете като звук")
+        self.assertIn("Почти нищо", self.call("/api/glasove", sound.encode(tone(440) * 0, "wav"), X_Name="A")[1]["error"])
+        self.assertEqual(self.call("/api/glasove", wav, X_Name="A" * 31)[1]["error"], "Името: между 1 и 30 знака")
+        voice = self.call("/api/glasove", wav, X_Name="%D0%90%D0%BD%D0%B8")[1]["id"]
+        self.assertGreater(len(self.call(f"/api/glasove/{voice}/glas.wav")[1]), 1000)
+        for shift, status in ((13, 400), ("2", 400), (-5, 200)): self.assertEqual(self.call(f"/api/glasove/{voice}", {"shift": shift})[0], status)
+        melody = self.call("/api/melodii", sound.encode(tone(440, 5), "wav"))[1]["id"]
+        self.assertEqual(self.call(f"/api/melodii/{melody}", method="DELETE")[0], 404)
+        self.assertEqual(self.call("/api/opis", {"text": "funk"})[1], {"sound": "brass band, funk"})
+        self.assertEqual(self.call("/api/opis", {"text": " "})[0], 400)
+        order = {"title": "T", "style": "pop", "tempo": "sredno", "melody": melody, "parts": [{"kind": "kuplet", "text": "едно\nдве", "who": [voice]}]}
+        for wrong in ({"tempo": "x"}, {"parts": []}, {"parts": [{"kind": "x"}]}, {"title": ""}): self.assertEqual(self.call("/api/pesni", order | wrong)[0], 400, wrong)
+        self.assertEqual(self.call("/api/pesni", order | {"melody": "0" * 12})[0], 404)
+        song = self.call("/api/pesni", order)[1]["id"]
+        for _ in range(200):
+            state = self.call("/api/state")[1]; made = next(s for s in state["songs"] if s["id"] == song)
+            if made["status"] in ("gotova", "greshka"): break
+            time.sleep(.05)
+        self.assertEqual((made["status"], made["step"], made["fraction"]), ("gotova", "", 1))
+        self.assertEqual([(v["name"], v["shift"]) for v in state["voices"]], [("Ани", -5)])
+        self.assertEqual(self.call(f"/api/pesni/{song}/pesen.mp3", Range="bytes=0-9")[0], 206)
+        self.assertEqual(self.ready(self.call("/api/parcheta/ot", {"kind": "pesni", "id": song})[1]["id"])["language"], "bg")
+        self.app.store.change("pesni", song, status="raboti"); self.assertEqual(self.call(f"/api/pesni/{song}", method="DELETE")[0], 400)
+        self.app.store.change("pesni", song, status="gotova")
+        for path in (f"/api/pesni/{song}", f"/api/glasove/{voice}"): self.assertEqual(self.call(path, method="DELETE")[0], 200)
+        self.assertEqual(self.call("/api/state")[1], {"voices": [], "songs": []})
+
+    def test_page_and_server_use_the_same_states(self):
+        page = self.call("/progress.js", cookie=False)[1].decode()
+        for word in (states.WAITING, states.RUNNING, states.READY, states.FAILED): self.assertIn(f'"{word}"', page)
+
+    def test_entering_needs_the_code_and_our_page(self):
+        self.assertEqual(self.call("/api/vhod", {"code": "wrong"}, cookie=False)[1]["error"], "Кодът не е верен")
+        self.assertEqual(self.call("/api/vhod", {"code": self.app.access.code}, cookie=False)[0], 200)
+        self.assertEqual(self.call("/api/opis", {"text": "funk"}, X_Studio="0")[0], 403)
+        for method in ("GET", "DELETE"): self.assertEqual(self.call("/api/nyama", method=method)[0], 404)
 
     def test_only_known_hosts_are_reached(self):
         web = Outside(("a.test",))
