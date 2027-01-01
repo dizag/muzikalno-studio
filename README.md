@@ -27,7 +27,13 @@
 
 ## Накратко
 
-Нужен е Mac с Apple silicon. След [инсталирането](docs/INSTALIRANE.md):
+Нужен е Mac с Apple silicon и [Homebrew](https://brew.sh). Инсталира се с един файл, който слага само липсващото:
+
+```bash
+./install.sh
+```
+
+После:
 
 1. Отвори Ollama. Тя е нужна само за бутона „Превърни в музикален език“.
 2. Двоен клик на `Пусни студиото.command`. В прозореца излизат адресът и кодът за достъп.
@@ -47,6 +53,7 @@ cd studio && uv run --python 3.12 --with numpy --with faster-whisper python serv
 
 | Място | Какво има там |
 | --- | --- |
+| `install.sh` | инсталира липсващото и задава кода за достъп |
 | `Пусни студиото.command` | проверява дали всичко е инсталирано и пуска студиото |
 | `studio/*.py` | сървърът: само стандартна библиотека, `numpy` и `faster-whisper` |
 | `studio/static/` | страниците: чист HTML, CSS и JavaScript, без сглобяване |
@@ -71,7 +78,11 @@ cd studio && uv run --python 3.12 --with numpy --with faster-whisper python -m u
 cd studio && node --test tests/mixer.test.mjs tests/guide.test.mjs
 ```
 
-Моделите не са нужни за тях.
+```bash
+bash studio/tests/install.test.sh
+```
+
+Моделите не са нужни за тях. Последната пробва инсталирането с подставени програми и не слага нищо.
 
 ## Достъп и лични данни
 
