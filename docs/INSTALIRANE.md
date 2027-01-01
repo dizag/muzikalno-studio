@@ -58,8 +58,6 @@ xcode-select --install
 git clone https://github.com/dizag/muzikalno-studio.git ~/projects/muzikalno-studio
 ```
 
-Хранилището е частно, затова трябва да си влязъл в GitHub с акаунт, който има достъп.
-
 ## 3. ACE Music
 
 Тази команда слага програмата в `~/.local/bin/acemusic`, приготвя средата ѝ и сваля моделите:
